@@ -1,0 +1,26 @@
+[project]
+name = "schedule-backend"
+version = "0.1.0"
+description = "일정 조율 에이전트 백엔드 (FastAPI)"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.30.0",
+  "rich>=13.0.0",              # 컴러풀한 로그 출력
+  "schedule-agent",            # 로컬 ../agent 패키지
+]
+
+[project.optional-dependencies]
+dev = ["httpx>=0.27.0", "pytest>=8.0"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+# uv를 쓰면 이 설정으로 로컬 agent를 editable로 자동 연결한다.
+# (pip을 쓸 땐 먼저 `pip install -e ../agent` 로 설치하면 위 의존성이 충족됨)
+[tool.uv.sources]
+schedule-agent = { path = "../agent", editable = true }
