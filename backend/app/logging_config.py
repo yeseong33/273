@@ -8,6 +8,10 @@ from __future__ import annotations
 
 import logging
 
+import click
+import fastapi
+import starlette
+import uvicorn
 from rich.logging import RichHandler
 
 
@@ -17,6 +21,8 @@ def setup_logging(level: int = logging.INFO) -> None:
         show_path=False,           # 파일 경로 컬럼 숨김 (한 줄 깔끔하게)
         markup=True,
         log_time_format="[%X]",    # [15:50:32]
+        tracebacks_suppress=[uvicorn, starlette, fastapi, click],  # 프레임워크 내부 프레임 숨김
+        tracebacks_max_frames=3,   # 우리 코드 위주로 최근 프레임만
     )
 
     logging.basicConfig(
