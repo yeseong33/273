@@ -49,15 +49,28 @@ def test_raises_when_room_does_not_exist():
         raise AssertionError("RoomNotFoundError was not raised")
 
 
-def test_posts_user_message_and_stores_agent_reply():
+def test_post_message_only_stores_and_does_not_invoke_agent():
     repository = FakeRoomRepository()
     agent = FakeScheduleAgent(reply="화요일은 어때요?")
     service = RoomService(repository, agent, id_factory=lambda: "room-1")
     service.create_room()
 
-    room, reply = service.post_message(
+    room = service.post_message(
         "room-1", Message(speaker="지수", text="화요일 가능해")
     )
+
+    assert agent.received_messages == []
+    assert room.messages == [Message(speaker="지수", text="화요일 가능해")]
+
+
+def test_invoke_agent_appends_reply_from_stored_messages():
+    repository = FakeRoomRepository()
+    agent = FakeScheduleAgent(reply="화요일은 어때요?")
+    service = RoomService(repository, agent, id_factory=lambda: "room-1")
+    service.create_room()
+    service.post_message("room-1", Message(speaker="지수", text="화요일 가능해"))
+
+    room, reply = service.invoke_agent("room-1")
 
     assert reply == "화요일은 어때요?"
     assert agent.received_messages == [Message(speaker="지수", text="화요일 가능해")]

@@ -5,12 +5,13 @@ from collections.abc import Sequence
 
 import httpx
 
+from ...application.ports import ScheduleAgent  # pyright: ignore[reportMissingImports]
 from ...domain.models import Message  # pyright: ignore[reportMissingImports]
 
 DEFAULT_AGENT_URL = "http://localhost:9000"
 
 
-class ScheduleAgentAdapter:
+class ScheduleAgentAdapter(ScheduleAgent):
     def __init__(self, base_url: str | None = None, timeout: float = 60.0) -> None:
         self._base_url = (
             base_url or os.environ.get("SCHEDULE_AGENT_URL", DEFAULT_AGENT_URL)

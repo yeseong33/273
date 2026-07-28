@@ -13,7 +13,7 @@ import {
 } from "react-native";
 
 // 백엔드 주소. 웹은 localhost, 실기기 테스트 시 PC의 LAN IP로 바꿀 것.
-const API_BASE = "http://localhost:8000";
+const API_BASE = "http://localhost:8000/api/v1";
 
 // 단톡방 시뮬레이션용 참석자. "나는 누구" 를 바꿔가며 여러 명을 흉내 낸다.
 const PARTICIPANTS = ["지수", "민호", "서연"];
@@ -27,6 +27,7 @@ export default function App() {
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [draft, setDraft] = useState("");
 	const [sending, setSending] = useState(false);
+	const [invoking, setInvoking] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const listRef = useRef<FlatList<Message>>(null);
 
@@ -55,9 +56,31 @@ export default function App() {
 			const data = await res.json();
 			setMessages(data.messages);
 		} catch {
-			setError("메시지 전송/에이전트 응답에 실패했어요.");
+			setError("메시지 전송에 실패했어요.");
 		} finally {
 			setSending(false);
+			requestAnimationFrame(() =>
+				listRef.current?.scrollToEnd({ animated: true }),
+			);
+		}
+	}
+
+	// 명시 호출: 에이전트를 깨워 현재 대화를 판단하고 응답하게 한다.
+	async function invokeAgent() {
+		if (!roomId || invoking) return;
+		setInvoking(true);
+		setError(null);
+		try {
+			const res = await fetch(`${API_BASE}/rooms/${roomId}/agent`, {
+				method: "POST",
+			});
+			if (!res.ok) throw new Error(String(res.status));
+			const data = await res.json();
+			setMessages(data.messages);
+		} catch {
+			setError("에이전트 응답에 실패했어요.");
+		} finally {
+			setInvoking(false);
 			requestAnimationFrame(() =>
 				listRef.current?.scrollToEnd({ animated: true }),
 			);
@@ -104,6 +127,18 @@ export default function App() {
 			/>
 
 			{error && <Text style={styles.error}>{error}</Text>}
+
+			<Pressable
+				style={styles.agentBtn}
+				onPress={invokeAgent}
+				disabled={invoking || !roomId}
+			>
+				{invoking ? (
+					<ActivityIndicator color="#92400e" />
+				) : (
+					<Text style={styles.agentBtnText}>에이전트 호출</Text>
+				)}
+			</Pressable>
 
 			<View style={styles.inputRow}>
 				<TextInput
@@ -238,4 +273,14 @@ const styles = StyleSheet.create({
 		minWidth: 68,
 	},
 	sendText: { color: "#fff", fontWeight: "600" },
+	agentBtn: {
+		marginHorizontal: 12,
+		marginBottom: 4,
+		paddingVertical: 10,
+		borderRadius: 20,
+		backgroundColor: "#fef3c7",
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	agentBtnText: { color: "#92400e", fontWeight: "700", fontSize: 14 },
 });

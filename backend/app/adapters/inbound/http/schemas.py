@@ -22,4 +22,9 @@ class MessagesResponse(BaseModel):
 class PostMessageResponse(BaseModel):
     room_id: str
     messages: list[MessageSchema]
+
+
+class AgentReplyResponse(BaseModel):
+    room_id: str
+    messages: list[MessageSchema]
     agent_reply: str

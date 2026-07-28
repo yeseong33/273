@@ -60,6 +60,25 @@ def test_post_message_contract():
         "room_id": "room-1",
         "messages": [
             {"speaker": "지수", "text": "화요일 가능해"},
+        ],
+    }
+
+
+def test_invoke_agent_contract():
+    client = create_test_client()
+    client.post(f"{API_PREFIX}/rooms")
+    client.post(
+        f"{API_PREFIX}/rooms/room-1/messages",
+        json={"speaker": "지수", "text": "화요일 가능해"},
+    )
+
+    response = client.post(f"{API_PREFIX}/rooms/room-1/agent")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "room_id": "room-1",
+        "messages": [
+            {"speaker": "지수", "text": "화요일 가능해"},
             {"speaker": "에이전트", "text": "화요일 3시는 어때요?"},
         ],
         "agent_reply": "화요일 3시는 어때요?",

@@ -6,7 +6,12 @@ from ....application.ports import (  # pyright: ignore[reportMissingImports]
     RoomUseCase,
 )
 from ....dependencies import get_room_service  # pyright: ignore[reportMissingImports]
-from .schemas import MessageSchema, MessagesResponse, PostMessageResponse
+from .schemas import (
+    AgentReplyResponse,
+    MessageSchema,
+    MessagesResponse,
+    PostMessageResponse,
+)
 
 router = APIRouter()
 
@@ -38,8 +43,20 @@ def post_message(
     message: MessageSchema,
     service: Annotated[RoomUseCase, Depends(get_room_service)],
 ) -> PostMessageResponse:
-    room, reply_text = service.post_message(room_id, message.to_domain())
+    room = service.post_message(room_id, message.to_domain())
     return PostMessageResponse(
+        room_id=room.id,
+        messages=[MessageSchema.from_domain(item) for item in room.messages],
+    )
+
+
+@router.post("/rooms/{room_id}/agent")
+def invoke_agent(
+    room_id: str,
+    service: Annotated[RoomUseCase, Depends(get_room_service)],
+) -> AgentReplyResponse:
+    room, reply_text = service.invoke_agent(room_id)
+    return AgentReplyResponse(
         room_id=room.id,
         messages=[MessageSchema.from_domain(item) for item in room.messages],
         agent_reply=reply_text,
