@@ -15,6 +15,10 @@ class MessageSchema(BaseModel):
         return Message(speaker=self.speaker, text=self.text)
 
 
+class MessagesResponse(BaseModel):
+    messages: list[MessageSchema]
+
+
 class PostMessageResponse(BaseModel):
     room_id: str
     messages: list[MessageSchema]

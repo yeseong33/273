@@ -7,7 +7,7 @@ from app.application.room_service import (  # pyright: ignore[reportMissingImpor
     RoomService,
 )
 from app.dependencies import get_room_service  # pyright: ignore[reportMissingImports]
-from app.main import create_app
+from app.main import API_PREFIX, create_app
 
 
 class StubScheduleAgent:
@@ -27,7 +27,7 @@ def create_test_client() -> TestClient:
 
 
 def test_create_room_contract():
-    response = create_test_client().post("/rooms")
+    response = create_test_client().post(f"{API_PREFIX}/rooms")
 
     assert response.status_code == 200
     assert response.json() == {"room_id": "room-1"}
@@ -35,23 +35,23 @@ def test_create_room_contract():
 
 def test_get_messages_contract_and_not_found_status():
     client = create_test_client()
-    client.post("/rooms")
+    client.post(f"{API_PREFIX}/rooms")
 
-    response = client.get("/rooms/room-1/messages")
-    missing_response = client.get("/rooms/missing/messages")
+    response = client.get(f"{API_PREFIX}/rooms/room-1/messages")
+    missing_response = client.get(f"{API_PREFIX}/rooms/missing/messages")
 
     assert response.status_code == 200
-    assert response.json() == []
+    assert response.json() == {"messages": []}
     assert missing_response.status_code == 404
     assert missing_response.json() == {"detail": "room not found"}
 
 
 def test_post_message_contract():
     client = create_test_client()
-    client.post("/rooms")
+    client.post(f"{API_PREFIX}/rooms")
 
     response = client.post(
-        "/rooms/room-1/messages",
+        f"{API_PREFIX}/rooms/room-1/messages",
         json={"speaker": "지수", "text": "화요일 가능해"},
     )
 

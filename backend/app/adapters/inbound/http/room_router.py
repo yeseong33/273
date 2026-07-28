@@ -2,18 +2,18 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
-from ....application.room_service import (  # pyright: ignore[reportMissingImports]
-    RoomService,
+from ....application.ports import (  # pyright: ignore[reportMissingImports]
+    RoomUseCase,
 )
 from ....dependencies import get_room_service  # pyright: ignore[reportMissingImports]
-from .schemas import MessageSchema, PostMessageResponse
+from .schemas import MessageSchema, MessagesResponse, PostMessageResponse
 
 router = APIRouter()
 
 
 @router.post("/rooms")
 def create_room(
-    service: Annotated[RoomService, Depends(get_room_service)],
+    service: Annotated[RoomUseCase, Depends(get_room_service)],
 ) -> dict[str, str]:
     room = service.create_room()
     return {"room_id": room.id}
@@ -22,16 +22,21 @@ def create_room(
 @router.get("/rooms/{room_id}/messages")
 def get_messages(
     room_id: str,
-    service: Annotated[RoomService, Depends(get_room_service)],
-) -> list[MessageSchema]:
-    return [MessageSchema.from_domain(message) for message in service.get_messages(room_id)]
+    service: Annotated[RoomUseCase, Depends(get_room_service)],
+) -> MessagesResponse:
+    return MessagesResponse(
+        messages=[
+            MessageSchema.from_domain(message)
+            for message in service.get_messages(room_id)
+        ]
+    )
 
 
 @router.post("/rooms/{room_id}/messages")
 def post_message(
     room_id: str,
     message: MessageSchema,
-    service: Annotated[RoomService, Depends(get_room_service)],
+    service: Annotated[RoomUseCase, Depends(get_room_service)],
 ) -> PostMessageResponse:
     room, reply_text = service.post_message(room_id, message.to_domain())
     return PostMessageResponse(

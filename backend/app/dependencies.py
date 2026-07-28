@@ -6,11 +6,12 @@ from .adapters.outbound.memory_room_repository import (  # pyright: ignore[repor
 from .adapters.outbound.schedule_agent_adapter import (  # pyright: ignore[reportMissingImports]
     ScheduleAgentAdapter,
 )
+from .application.ports import RoomUseCase  # pyright: ignore[reportMissingImports]
 from .application.room_service import RoomService  # pyright: ignore[reportMissingImports]
 
 _repository = InMemoryRoomRepository()
-_room_service = RoomService(_repository, ScheduleAgentAdapter())
+_room_service: RoomUseCase = RoomService(_repository, ScheduleAgentAdapter())
 
 
-def get_room_service() -> RoomService:
+def get_room_service() -> RoomUseCase:
     return _room_service
