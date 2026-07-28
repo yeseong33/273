@@ -3,7 +3,11 @@ name = "schedule-agent"
 version = "0.1.0"
 description = "일정 조율 에이전트 (LLM + 결정론적 겹침 계산 도구)"
 requires-python = ">=3.10"
-dependencies = ["anthropic>=0.39.0"]
+dependencies = [
+  "anthropic>=0.39.0",
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.30.0",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
